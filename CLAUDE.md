@@ -138,7 +138,8 @@ next/link**, hrefs stay unprefixed), `request.ts`, `messages.ts` (namespace list
   its matcher skips `opengraph-image` (one card per language under `[locale]`).
 - Header `LanguageSwitcher` saves the choice to localStorage (`locale`) and opens the page's hreflang
   alternate; `LocalePreference` redirects a returning visitor once per load to their stored language
-  when the page has that version. Crawlers have no stored choice.
+  when the page has that version — only from unprefixed (English) URLs: a `/uk/…` URL names its
+  language, so a direct link to it is never overridden. Crawlers have no stored choice.
 - Blog API calls pass `locale`; a post page 404s when the post has no version in that language and
   lists hreflang only for `post.locales`. Sitemap lists every page in both languages (hreflang alternates are in the pages, not the sitemap).
 
