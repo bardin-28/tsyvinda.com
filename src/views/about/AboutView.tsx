@@ -5,8 +5,10 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { Markup, type Block, type BlockData } from "@/shared/cms";
+import { visibleCertificates } from "@/shared/cms/certifications";
 import { AVATAR } from "@/shared/lib/site";
 
+import { CertificateSlider } from "./components/CertificateSlider/CertificateSlider";
 import { CtaBanner } from "../shared/CtaBanner/CtaBanner";
 import { RichTextSection } from "../shared/RichTextSection/RichTextSection";
 import styles from "./AboutView.module.css";
@@ -228,6 +230,25 @@ function AboutExperience({
   );
 }
 
+/** Courses & certifications: not shown at all while no certificate is visible. */
+function AboutCertifications({
+  data,
+  anchor,
+}: {
+  data: BlockData<"aboutCertifications">;
+  anchor: string | null;
+}) {
+  const certificates = visibleCertificates(data.items);
+  if (certificates.length === 0) return null;
+  return (
+    <RevealSection head={data} anchor={anchor}>
+      <motion.div variants={itemVariants}>
+        <CertificateSlider certificates={certificates} />
+      </motion.div>
+    </RevealSection>
+  );
+}
+
 function AboutRecommendations({
   data,
   anchor,
@@ -300,6 +321,8 @@ function AboutBlock({ block }: { block: Block }) {
       return <AboutStack data={block.data} anchor={block.anchor} />;
     case "aboutExperience":
       return <AboutExperience data={block.data} anchor={block.anchor} />;
+    case "aboutCertifications":
+      return <AboutCertifications data={block.data} anchor={block.anchor} />;
     case "aboutRecommendations":
       return <AboutRecommendations data={block.data} anchor={block.anchor} />;
     case "aboutEducation":
@@ -315,7 +338,7 @@ function AboutBlock({ block }: { block: Block }) {
 
 export type AboutViewProps = { blocks: Block[] };
 
-/** About page: hero, stack, experience, recommendations, education… in the editor's order. */
+/** About page: hero, stack, experience, certifications, recommendations, education… in the editor's order. */
 export function AboutView({ blocks }: AboutViewProps) {
   const reduceMotion = useReducedMotion();
   return (

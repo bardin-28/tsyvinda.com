@@ -95,6 +95,13 @@ Plan/report: `docs/plans/cms-pages.md`, `docs/reports/cms-pages.md` (API side: `
 - `src/app/[locale]/[...rest]/page.tsx` — **load-bearing catch-all**: resolves the path with the API → page view by
   key, blog post (`views/post/PostView`), 308/307 redirect (old or other-language slug, admin redirect), or
   the localised 404. Home keeps `(home)/page.tsx` (fixed address) and reads CMS page `home`.
+- About "Courses & certifications" (`aboutCertifications`): `shared/cms/certifications.ts`
+  (`visibleCertificates` — hidden or file-less ones are left out and **no visible certificate = no section**,
+  also in the agent Markdown; `isPdfUrl`; `verificationUrl` — only http(s) ever reaches an href;
+  `formatCertificateMonth`), `views/about/components/CertificateSlider` (3D cover-flow, framer-motion; one
+  neighbour drawn per side — in 3D z-index does not apply) and `CertificateLightbox` (antd Modal). A PDF is
+  shown, on the card and in the lightbox, as `preview` — its first page drawn by the admin — never in a PDF
+  viewer and never linked (no picture → placeholder). UI strings: messages namespace `certifications`.
 - `src/views/<page>/` — one view per CMS page (`AboutView`, `ContactsView`, `BlogPageView`/`BlogView`,
   `LegalView` for both policies, `PostView`), rendering sections in the editor's order; shared sections in
   `views/shared/` (`CtaBanner`, `RichTextSection`); JSON-LD in `views/structuredData.ts`.

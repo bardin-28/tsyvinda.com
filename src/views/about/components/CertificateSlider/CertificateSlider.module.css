@@ -1,0 +1,411 @@
+.slider {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Perspective for the 3D row; side cards may reach past the content width */
+.stage {
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
+  overflow: visible;
+}
+
+/* Every card sits in the same grid cell: the stage is as tall as the tallest card */
+.track {
+  display: grid;
+  justify-items: center;
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.track:active {
+  cursor: grabbing;
+}
+
+.card {
+  grid-area: 1 / 1;
+  width: min(540px, 80vw);
+  border-radius: 22px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.card[data-active] {
+  cursor: auto;
+  border-color: var(--accent-soft-35);
+  box-shadow:
+    0 0 0 1px var(--accent-soft-20),
+    0 30px 70px rgba(0, 0, 0, 0.45),
+    0 0 80px var(--accent-soft-12);
+}
+
+.cardInner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Certificate picture */
+.picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.414 / 1;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--bg-deep);
+  cursor: zoom-in;
+}
+
+.picture:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.pictureBackdrop {
+  object-fit: cover;
+  filter: blur(26px) saturate(1.2);
+  opacity: 0.45;
+  transform: scale(1.2);
+}
+
+.pictureImage {
+  object-fit: contain;
+  padding: 14px;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card[data-active] .picture:hover .pictureImage {
+  transform: scale(1.03);
+}
+
+.pdfBadge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(5, 5, 9, 0.72);
+  border: 1px solid var(--accent-soft-45);
+  color: var(--accent-tint);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+}
+
+/* One light sweep across the picture each time a card comes to the front */
+.shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 48%,
+    var(--accent-soft-25) 52%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  animation: sweep 1.15s 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* PDF without a picture: a drawn certificate */
+.placeholder {
+  position: absolute;
+  inset: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 30%, var(--accent-soft-12), transparent 65%),
+    var(--accent-bg-1);
+  outline: 1px solid var(--accent-soft-30);
+  outline-offset: -10px;
+}
+
+.placeholderSeal {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 30deg,
+    var(--accent),
+    var(--accent-pink),
+    var(--accent-indigo),
+    var(--accent)
+  );
+  box-shadow: 0 0 24px var(--accent-soft-40);
+}
+
+.placeholderIssuer {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.placeholderTitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-strong);
+}
+
+/* Text */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px 22px;
+  flex: 1;
+}
+
+.issuer {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.dates {
+  margin: -4px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.credential {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.credential code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--text);
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill {
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.viewButton,
+.verifyLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.viewButton {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-strong);
+}
+
+.viewButton:hover {
+  border-color: var(--accent-soft-45);
+  background: var(--accent-soft-08);
+  transform: translateY(-1px);
+}
+
+.verifyLink {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-cta);
+}
+
+.verifyLink:hover {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  transform: translateY(-1px);
+}
+
+.viewButton:focus-visible,
+.verifyLink:focus-visible,
+.arrow:focus-visible,
+.dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text-strong);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--accent-soft-14);
+  border-color: var(--accent-soft-45);
+  transform: scale(1.06);
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: min(60vw, 420px);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease;
+}
+
+.dot[aria-current="true"] {
+  width: 26px;
+  background: var(--accent);
+}
+
+.counter {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  min-width: 64px;
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .card {
+    width: 84vw;
+  }
+
+  .controls {
+    gap: 10px;
+  }
+
+  .counter {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine {
+    display: none;
+  }
+
+  .pictureImage,
+  .viewButton,
+  .verifyLink,
+  .arrow,
+  .dot {
+    transition: none;
+  }
+}

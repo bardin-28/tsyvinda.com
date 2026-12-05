@@ -54,6 +54,48 @@ const page: WebsitePage = {
       },
     },
     {
+      id: "2a",
+      type: "aboutCertifications",
+      anchor: "certifications",
+      data: {
+        tag: "03",
+        title: "Courses & certifications",
+        lede: "",
+        items: [
+          {
+            hidden: false,
+            file: "https://cdn.x/pages/aws.pdf",
+            preview: "https://cdn.x/pages/aws-page.webp",
+            title: "AWS Cloud Practitioner",
+            issuer: "AWS",
+            issuedAt: "2024-03-15",
+            expiresAt: "2027-03-15",
+            credentialId: "AWS-1",
+            credentialUrl: "https://aws.example/verify/AWS-1",
+            skills: ["Cloud"],
+          },
+          {
+            hidden: true,
+            file: "https://cdn.x/pages/old.webp",
+            preview: null,
+            title: "Hidden course",
+            issuer: "Old",
+            issuedAt: null,
+            expiresAt: null,
+            credentialId: "",
+            credentialUrl: "",
+            skills: [],
+          },
+        ],
+      },
+    },
+    {
+      id: "2b",
+      type: "aboutCertifications",
+      anchor: null,
+      data: { tag: "", title: "Nothing shown", lede: "", items: [] },
+    },
+    {
       id: "3",
       type: "ctaBanner",
       anchor: null,
@@ -87,6 +129,15 @@ describe("cmsPageToMarkdown", () => {
     expect(markdown).toContain("[Contact](https://tsyvinda.com/contacts)");
     expect(markdown).toContain("- LinkedIn: https://linkedin.com/in/bardin28");
     expect(markdown.indexOf("## Building")).toBeLessThan(markdown.indexOf("## Experience"));
+  });
+
+  it("lists shown certificates with their file and verification links, and skips the rest", () => {
+    expect(markdown).toContain(
+      "### AWS Cloud Practitioner — AWS\n\nIssued 2024-03 · Expires 2027-03\n\nCredential ID: AWS-1\n\nSkills: Cloud\n\n[Certificate (PDF)](https://cdn.x/pages/aws.pdf) · [Verify](https://aws.example/verify/AWS-1)",
+    );
+    expect(markdown).not.toContain("Hidden course");
+    // A section without a shown certificate is left out, like on the page
+    expect(markdown).not.toContain("Nothing shown");
   });
 });
 

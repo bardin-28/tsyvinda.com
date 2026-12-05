@@ -13,6 +13,7 @@ export type {
   Block,
   BlockData,
   BlockType,
+  Certificate,
   LocalizedPaths,
   PageKey,
   PageLink,

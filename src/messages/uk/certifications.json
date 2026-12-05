@@ -1,0 +1,21 @@
+{
+  "carousel": "Курси та сертифікати",
+  "slide": "слайд",
+  "slideLabel": "{index} з {total}",
+  "previous": "Попередній сертифікат",
+  "next": "Наступний сертифікат",
+  "goTo": "Показати сертифікат {index}",
+  "announce": "{title}, {index} з {total}",
+  "open": "Відкрити «{title}» на весь екран",
+  "view": "Переглянути сертифікат",
+  "verify": "Перевірити",
+  "verifyLabel": "Перевірити «{title}» у видавця (відкривається в новій вкладці)",
+  "issued": "Видано {date}",
+  "expires": "Дійсний до {date}",
+  "credentialId": "ID сертифіката",
+  "pdf": "PDF",
+  "pictureAlt": "Сертифікат: {title}",
+  "openOriginal": "Відкрити в повному розмірі",
+  "counter": "{index} з {total}",
+  "close": "Закрити"
+}

@@ -1,0 +1,21 @@
+{
+  "carousel": "Courses and certifications",
+  "slide": "slide",
+  "slideLabel": "{index} of {total}",
+  "previous": "Previous certificate",
+  "next": "Next certificate",
+  "goTo": "Show certificate {index}",
+  "announce": "{title}, {index} of {total}",
+  "open": "Open “{title}” full size",
+  "view": "View certificate",
+  "verify": "Verify",
+  "verifyLabel": "Verify “{title}” with the issuer (opens in a new tab)",
+  "issued": "Issued {date}",
+  "expires": "Expires {date}",
+  "credentialId": "Credential ID",
+  "pdf": "PDF",
+  "pictureAlt": "Certificate: {title}",
+  "openOriginal": "Open full size",
+  "counter": "{index} of {total}",
+  "close": "Close"
+}
