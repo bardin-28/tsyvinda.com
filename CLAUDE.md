@@ -112,6 +112,12 @@ Plan/report: `docs/plans/cms-pages.md`, `docs/reports/cms-pages.md` (API side: `
 - `src/app/api/revalidate/route.ts` — the API's cache webhook (`Authorization: Bearer $REVALIDATE_SECRET`,
   `{ tags }` → `revalidateTag(tag, { expire: 0 })`); unset secret → 404 and edits appear within a minute.
 - Sitemap and `llms.txt` list published pages at their CMS addresses (pages with `noindex` left out).
+- `llms.txt` (`app/llms.txt/route.ts`, rendered by `shared/lib/llms.ts`): the preamble carries the profile read
+  live from the English About + Blog pages (`shared/lib/llmsProfile.ts`: industries, stack, roles with highlights,
+  education, recommendations, blog topics) — the llmstxt.org format allows no headings there. Then link
+  sections: Profiles, Pages, Blog posts (date + categories), Courses and certifications (shown ones, linked to the
+  issuer's verification page, else the About section — never the file), For AI agents (Markdown via
+  `Accept: text/markdown`, MCP endpoint + tools, server card), other languages, Optional.
 
 ## AI agents
 
