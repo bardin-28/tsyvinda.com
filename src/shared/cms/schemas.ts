@@ -57,6 +57,26 @@ export const recommendationSchema = z.object({
 });
 export type Recommendation = z.infer<typeof recommendationSchema>;
 
+export const certificateSchema = z.object({
+  /** Kept in the admin, not shown on the website */
+  hidden: z.boolean(),
+  /** Uploaded image or PDF (URL ends with .pdf); null when the editor removed it */
+  file: z.string().nullable(),
+  /** Picture of a PDF's first page, drawn by the admin on upload; null for images */
+  preview: z.string().nullable(),
+  title: z.string(),
+  issuer: z.string(),
+  /** YYYY-MM-DD */
+  issuedAt: z.string().nullable(),
+  /** YYYY-MM-DD; null = does not expire */
+  expiresAt: z.string().nullable(),
+  credentialId: z.string(),
+  /** Page where anyone can verify the certificate (the API accepts http(s) only) */
+  credentialUrl: z.string(),
+  skills: z.array(z.string()),
+});
+export type Certificate = z.infer<typeof certificateSchema>;
+
 /** Content group inside a block (each page keeps its own copy); null kept for old revisions. */
 const industries = z.object({ items: z.array(z.string()) }).nullable();
 const experience = z.object({ roles: z.array(roleSchema) }).nullable();
@@ -114,6 +134,10 @@ export const BLOCK_DATA_SCHEMAS = {
     groups: z.array(z.object({ name: z.string(), items: z.array(z.string()) })),
   }),
   aboutExperience: z.object({ ...sectionHead, experience }),
+  aboutCertifications: z.object({
+    ...sectionHead,
+    items: z.array(certificateSchema),
+  }),
   aboutRecommendations: z.object({ ...sectionHead, recommendations }),
   aboutEducation: z.object({
     ...sectionHead,

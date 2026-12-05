@@ -1,4 +1,10 @@
 import { postDate, type Post } from "@/api/posts";
+import {
+  isPdfUrl,
+  verificationUrl,
+  visibleCertificates,
+  type ShownCertificate,
+} from "@/shared/cms/certifications";
 import type {
   Block,
   PageLink,
@@ -90,6 +96,33 @@ function recommendationMarkdown(recommendation: Recommendation): string {
   return `${quote}\n\n— ${author}`;
 }
 
+function certificateMarkdown(certificate: ShownCertificate): string {
+  const dates = [
+    certificate.issuedAt ? `Issued ${certificate.issuedAt.slice(0, 7)}` : null,
+    certificate.expiresAt ? `Expires ${certificate.expiresAt.slice(0, 7)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const verifyHref = verificationUrl(certificate.credentialUrl);
+  const links = [
+    `[Certificate${isPdfUrl(certificate.file) ? " (PDF)" : ""}](${certificate.file})`,
+    verifyHref ? `[Verify](${verifyHref})` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return [
+    heading(`${certificate.title} — ${certificate.issuer}`, 3),
+    dates || null,
+    certificate.credentialId ? `Credential ID: ${text(certificate.credentialId)}` : null,
+    certificate.skills.length > 0
+      ? `Skills: ${certificate.skills.map(text).join(", ")}`
+      : null,
+    links,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 function contactChannels(): string {
   return [
     `- Email: [${EMAIL}](${SOCIAL_LINKS.email})`,
@@ -163,6 +196,16 @@ function blockParts(block: Block, context: PageMarkdownContext): (string | null)
         paragraph(block.data.lede),
         ...(block.data.experience?.roles ?? []).map(roleMarkdown),
       ];
+    case "aboutCertifications": {
+      // Same rule as the page: no visible certificate, no section
+      const certificates = visibleCertificates(block.data.items);
+      if (certificates.length === 0) return [];
+      return [
+        heading(block.data.title),
+        paragraph(block.data.lede),
+        ...certificates.map(certificateMarkdown),
+      ];
+    }
     case "aboutRecommendations":
       return [
         heading(block.data.title),

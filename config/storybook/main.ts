@@ -10,9 +10,6 @@ const config: StorybookConfig = {
     options: {},
   },
   staticDirs: ["../../public"],
-  typescript: {
-    reactDocgen: "react-docgen-typescript",
-  },
   // The tsconfig-paths plugin resolves `@/x` imports but not webpack context requests built from
   // template strings (`require(\`@/messages/${locale}/…\`)` in src/shared/testing/intl.tsx), so `@`
   // is also registered as a plain alias.

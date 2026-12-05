@@ -30,7 +30,7 @@ type Story = StoryObj<typeof ScrollOloidScene>;
 export const Default: Story = {};
 
 export const Mobile: Story = {
-  parameters: {
-    viewport: { defaultViewport: "mobile1" },
+  globals: {
+    viewport: { value: "mobile1" },
   },
 };

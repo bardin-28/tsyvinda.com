@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Personal website for Vladyslav Tsyvinda. Public pages come from the API's CMS (see "CMS pages"): `/` (home), about, contacts, blog (+ articles under the blog address), privacy and cookie policy — their content, SEO and **per-language addresses** are edited in the admin panel (defaults `/about`, `/contacts`, `/blog`, `/privacy-policy`, `/cookie-policy`). Fixed routes: `/login` (authenticated area, `noindex`), `/blog/cover` (internal generator, auth-gated via `src/proxy.ts`, `noindex`). `src/proxy.ts` runs on every page: it also adds `X-Robots-Tag: noindex, nofollow` while search engine indexing is off in the admin (Settings → General; read via `shared/lib/indexing.ts`, 60 s cache), and `sitemap.ts` returns no URLs then. Auth talks to a separate backend via a Next rewrite proxy. Deployed at https://tsyvinda.com.
 
-Stack: Next.js 16 (App Router) + React 19 + TypeScript. Tailwind is **not** used — styling is per-route CSS Modules (`page.module.css`) plus a single `globals.css`. Animations via `framer-motion`. Smooth momentum scrolling via `lenis` (the home page is wrapped in `SmoothScroll`). 3D scenes via `three` (raw `THREE.WebGLRenderer`, no `@react-three/fiber`). Forms via `formik` + `zod`. UI primitives from `antd ^6` (dark theme via `AntdProvider`). Unit tests: Jest 30 + `next/jest` + Testing Library, jsdom env. Component workshop: Storybook 10 with `@storybook/nextjs`.
+Stack: Next.js 16 (App Router) + React 19 + TypeScript. Tailwind is **not** used — styling is per-route CSS Modules (`page.module.css`) plus a single `globals.css`. Animations via `framer-motion`. Smooth momentum scrolling via `lenis` (the home page is wrapped in `SmoothScroll`). 3D scenes via `three` (raw `THREE.WebGLRenderer`, no `@react-three/fiber`). Forms via `formik` + `zod`. UI primitives from `antd ^6` (dark theme via `AntdProvider`). Unit tests: Jest 30 + `next/jest` + Testing Library, jsdom env. Component workshop: Storybook 11 with `@storybook/nextjs` (deprecated in 11, removed in 12 — `@storybook/nextjs-vite` is the successor).
 
 ## Commands
 
@@ -95,6 +95,13 @@ Plan/report: `docs/plans/cms-pages.md`, `docs/reports/cms-pages.md` (API side: `
 - `src/app/[locale]/[...rest]/page.tsx` — **load-bearing catch-all**: resolves the path with the API → page view by
   key, blog post (`views/post/PostView`), 308/307 redirect (old or other-language slug, admin redirect), or
   the localised 404. Home keeps `(home)/page.tsx` (fixed address) and reads CMS page `home`.
+- About "Courses & certifications" (`aboutCertifications`): `shared/cms/certifications.ts`
+  (`visibleCertificates` — hidden or file-less ones are left out and **no visible certificate = no section**,
+  also in the agent Markdown; `isPdfUrl`; `verificationUrl` — only http(s) ever reaches an href;
+  `formatCertificateMonth`), `views/about/components/CertificateSlider` (3D cover-flow, framer-motion; one
+  neighbour drawn per side — in 3D z-index does not apply) and `CertificateLightbox` (antd Modal). A PDF is
+  shown, on the card and in the lightbox, as `preview` — its first page drawn by the admin — never in a PDF
+  viewer and never linked (no picture → placeholder). UI strings: messages namespace `certifications`.
 - `src/views/<page>/` — one view per CMS page (`AboutView`, `ContactsView`, `BlogPageView`/`BlogView`,
   `LegalView` for both policies, `PostView`), rendering sections in the editor's order; shared sections in
   `views/shared/` (`CtaBanner`, `RichTextSection`); JSON-LD in `views/structuredData.ts`.
@@ -105,6 +112,12 @@ Plan/report: `docs/plans/cms-pages.md`, `docs/reports/cms-pages.md` (API side: `
 - `src/app/api/revalidate/route.ts` — the API's cache webhook (`Authorization: Bearer $REVALIDATE_SECRET`,
   `{ tags }` → `revalidateTag(tag, { expire: 0 })`); unset secret → 404 and edits appear within a minute.
 - Sitemap and `llms.txt` list published pages at their CMS addresses (pages with `noindex` left out).
+- `llms.txt` (`app/llms.txt/route.ts`, rendered by `shared/lib/llms.ts`): the preamble carries the profile read
+  live from the English About + Blog pages (`shared/lib/llmsProfile.ts`: industries, stack, roles with highlights,
+  education, recommendations, blog topics) — the llmstxt.org format allows no headings there. Then link
+  sections: Profiles, Pages, Blog posts (date + categories), Courses and certifications (shown ones, linked to the
+  issuer's verification page, else the About section — never the file), For AI agents (Markdown via
+  `Accept: text/markdown`, MCP endpoint + tools, server card), other languages, Optional.
 
 ## AI agents
 
@@ -138,7 +151,8 @@ next/link**, hrefs stay unprefixed), `request.ts`, `messages.ts` (namespace list
   its matcher skips `opengraph-image` (one card per language under `[locale]`).
 - Header `LanguageSwitcher` saves the choice to localStorage (`locale`) and opens the page's hreflang
   alternate; `LocalePreference` redirects a returning visitor once per load to their stored language
-  when the page has that version. Crawlers have no stored choice.
+  when the page has that version — only from unprefixed (English) URLs: a `/uk/…` URL names its
+  language, so a direct link to it is never overridden. Crawlers have no stored choice.
 - Blog API calls pass `locale`; a post page 404s when the post has no version in that language and
   lists hreflang only for `post.locales`. Sitemap lists every page in both languages (hreflang alternates are in the pages, not the sitemap).
 

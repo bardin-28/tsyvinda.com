@@ -12,6 +12,7 @@ export const MESSAGE_NAMESPACES = [
   "auth",
   "profile",
   "cover",
+  "certifications",
 ] as const;
 export type MessageNamespace = (typeof MESSAGE_NAMESPACES)[number];
 
